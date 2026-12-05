@@ -21,7 +21,7 @@ Run 1 (1 Hz after the sweep):
 | What is it? | **An accelerometer only.** No gyroscope or computed orientation appears in the stream. Both runs agree. |
 | Head motion at 10 Hz | **Nods** show as pitch dips of 20–35°. **Shakes** show as a strong 2 Hz swing on x and y of about ±0.5 g. Both are detectable. |
 | Wear detection | **Not usable.** `isWearing` never tracked the glasses. It was stuck `true` with the setting off and stuck `false` with it on, even while worn. There are no change events. |
-| Phone locked | **The stream stops after about 3 min.** Readings kept coming for 182 s, then stopped with no event. Readings during the gap were lost. It resumed when the phone screen woke. |
+| Phone locked | **The IMU stream stops after about 3 min; the app keeps running.** Readings kept coming for 182 s, then stopped with no event, while the app and its display kept working. Readings during the gap were lost. It resumed when the phone screen woke. |
 | Units | **g.** \|v\| = 1.000 ± 0.01 in every held pose. |
 | Axes (worn) | **x = forward, y = left, z = up.** Right-handed. Reads +1 g on the up axis at rest. |
 | Pace code | **The interval between readings in ms.** P100 = 10 Hz (the maximum), P1000 = 1 Hz. |
@@ -152,7 +152,8 @@ Run 4:
 - **Readings are lost, not delayed:** none arrive late after resuming, so anything measured during the gap is gone.
 - **No lifecycle signal:** no foreground or background event arrived at lock, at the stop, or at the resume. An app can only notice the gap from the readings' arrival times.
 - **About 3 minutes** fits iOS's usual limit on background running time. Apps that need continuous motion data while the phone is locked can't rely on this.
-- **Still unclear:** whether iOS paused the whole app, or only the IMU events stopped while the app code kept running. The glasses display tells them apart: if it showed `0.0/s`, the app code was still running; if the numbers just froze, the whole app was paused.
+- **The app kept running; only the IMU events stopped.** During the gap the glasses display kept updating, and the rate counted down to `0.0/s` as the 2 s window emptied. So the WebView's JavaScript and its display updates to the glasses were still working. The phone app (or the glasses) stopped delivering IMU events, and restarted them by itself when the screen woke, with no new `imuControl` call.
+- **For apps:** watch the time since the last IMU reading (for example, more than 1 s at P100) and treat that as "motion data paused". Calling `imuControl(true, …)` again during a gap might restart it. That's untested.
 
 ### Wear status doesn't follow the glasses
 - **Setting off (runs 1–2):** `isWearing` was always `true`, including while off on the table.
@@ -162,6 +163,5 @@ Run 4:
 - **For apps:** don't use `isWearing`. To guess whether the glasses are worn, use the IMU: a head-like angle with small movements means worn; a fixed, non-head angle (for example x/y/z = +0.03/+0.81/+0.59 on the table) with sd ≈ 0.003 g means off.
 
 ## Open questions
-- **Phone lock:** while readings were missing, did the glasses show `0.0/s` (app code still running) or freeze (whole app paused)?
 - **Wear display:** with wear detection on, does the glasses display itself turn off when the glasses come off? That would show the glasses can detect wearing but the bridge doesn't pass it on.
 - **Gesture detectors:** test nod and shake detection on more people and at different speeds.
