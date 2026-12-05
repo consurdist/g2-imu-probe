@@ -1,6 +1,8 @@
 """Analyse an IMU Probe session log.
 
-Usage: python3 -I analysis/analyze.py logs/<session>.jsonl [out_dir]
+Usage: python3 -I analysis/analyze.py logs/<session>.jsonl [out_dir] [--from SECONDS]
+
+--from drops everything before that time (e.g. a botched start).
 
 Prints the rate per pace segment and the per-step statistics, and writes
 <out_dir>/<session>-timeline.png and <session>-rate.png (default out_dir:
@@ -17,8 +19,9 @@ STEP_NAMES = ["free", "still", "look down", "look up", "tilt right", "turn left"
 TRIM_MS = 1000  # ignore the first/last second of each step (moving into / out of the pose)
 
 
-def load(path):
+def load(path, start_ms=0.0):
     rows = [json.loads(line) for line in open(path)]
+    rows = [r for r in rows if r.get("t", 0) >= start_ms or r["k"] in ("meta", "rawImu")]
     imu = [r for r in rows if r["k"] == "imu"]
     return rows, imu
 
@@ -46,7 +49,9 @@ def pace_segments(rows, imu):
 
 def step_segments(rows, imu):
     """Steps as logged by step changes; the run starts on step 1."""
-    changes = [(0, 1)] + [(r["t"], r["data"]["step"]) for r in rows if r["k"] == "step"]
+    first = next((r for r in rows if r["k"] == "imu"), None)
+    start = (first["t"], first["step"]) if first else (0, 1)
+    changes = [start] + [(r["t"], r["data"]["step"]) for r in rows if r["k"] == "step" and r["t"] > start[0]]
     out = []
     for i, (t, step) in enumerate(changes):
         t2 = changes[i + 1][0] if i + 1 < len(changes) else math.inf
@@ -69,9 +74,15 @@ def step_segments(rows, imu):
 
 
 def main():
-    path = Path(sys.argv[1])
-    out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).parent
-    rows, imu = load(path)
+    args = sys.argv[1:]
+    start_ms = 0.0
+    if "--from" in args:
+        i = args.index("--from")
+        start_ms = float(args[i + 1]) * 1000
+        del args[i : i + 2]
+    path = Path(args[0])
+    out_dir = Path(args[1]) if len(args) > 1 else Path(__file__).parent
+    rows, imu = load(path, start_ms)
     print(f"{path.name}: {len(imu)} IMU samples over {(imu[-1]['t'] - imu[0]['t']) / 1000:.1f} s")
 
     raw = [r["data"]["raw"] for r in rows if r["k"] == "rawImu"]
