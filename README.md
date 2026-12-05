@@ -32,14 +32,18 @@ During the "Off: lay glasses flat" step, use the ring to move between steps.
 
 ## Protocol
 
-1. Start on step 1 (Still). Press **Pace sweep** and keep your head still for 50 s. The table shows the real events per second for each pace code.
-2. Set the fastest pace that is stable. Swipe through steps 2–8 and hold each pose for about 5 s.
+1. Start on step 1 (Still). Press **Pace sweep** and keep your head still for 50 s. The table shows the real events per second for each pace code. At the end the app goes back to P100 (10 Hz).
+2. Swipe through steps 2–8 and hold each pose for about 5 s.
 3. Read the per pace × step table on the phone, or send `logs/*.jsonl` for analysis.
 
 How to read the result:
 - **Accelerometer:** |v| stays at a constant value (≈1 g or ≈9.8 m/s²) when still, and the gravity vector moves between axes as you look down, look up or tilt.
 - **Gyroscope:** values are about 0 when still, spike while nodding or shaking, and return to 0 while a pose is held.
 - **Fused orientation (angles):** values change with the pose and stay steady while it is held, and |v| is not constant.
+
+## Results
+
+See [FINDINGS.md](FINDINGS.md): accelerometer only, in g, axes x forward / y left / z up, pace = interval in ms (P100 = 10 Hz). Analyse a run with `python3 -I analysis/analyze.py logs/<session>.jsonl`.
 
 ## Simulator
 

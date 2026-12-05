@@ -208,7 +208,8 @@ async function runSweep(): Promise<void> {
   }
   log('sweep', { done: state.sweeping })
   state.sweeping = false
-  render()
+  // Back to the fastest pace (P100 = 10 Hz) for the pose steps.
+  await setPace(0)
 }
 
 function onImu(x: number, y: number, z: number): void {
@@ -280,7 +281,11 @@ bridge.onEvenHubEvent(event => {
     void startImu()
     return
   }
-  if (sysType === OsEventTypeList.SYSTEM_EXIT_EVENT || sysType === OsEventTypeList.ABNORMAL_EXIT_EVENT) {
+  if (
+    sysType === OsEventTypeList.FOREGROUND_EXIT_EVENT ||
+    sysType === OsEventTypeList.SYSTEM_EXIT_EVENT ||
+    sysType === OsEventTypeList.ABNORMAL_EXIT_EVENT
+  ) {
     void uploader.flush()
   }
 })
@@ -290,14 +295,13 @@ bridge.onDeviceStatusChanged(status => {
   log('deviceStatus', JSON.parse(JSON.stringify(status)))
 })
 
-let closed = false
+// shutDownPageContainer(1) only shows the system exit-confirmation dialog.
+// If the user cancels it, the app gets FOREGROUND_ENTER and carries on, so
+// nothing is torn down here; the real exit arrives as SYSTEM_EXIT_EVENT.
 async function shutdown(): Promise<void> {
-  closed = true
-  clearInterval(renderTimer)
-  state.sweeping = false
-  if (state.imuOn) await stopImu()
   await uploader.flush()
-  await bridge.shutDownPageContainer(1)
+  const ok = await bridge.shutDownPageContainer(1)
+  log('shutdown', { ok })
 }
 
 // ---------------------------------------------------------------------------
@@ -308,7 +312,6 @@ function stepLine(): string {
 }
 
 function render(): void {
-  if (closed) return
   const t = now()
   const w = win.stats(t)
   const pace = PACES[state.paceIdx]
@@ -331,7 +334,7 @@ function render(): void {
   companion.render(state, w, uploader.status())
 }
 
-const renderTimer = setInterval(render, DISPLAY_INTERVAL_MS)
+setInterval(render, DISPLAY_INTERVAL_MS)
 
 // ---------------------------------------------------------------------------
 // Startup
