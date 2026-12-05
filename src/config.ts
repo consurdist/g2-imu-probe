@@ -12,7 +12,7 @@ export const STEPS = [
   'Turn head left 90 deg, hold',
   'Nod repeatedly (yes-yes)',
   'Shake head (no-no)',
-  'Off: lay glasses flat on table',
+  'Off: on table, lenses face ceiling',
 ]
 
 export const PACES: ImuReportPace[] = [

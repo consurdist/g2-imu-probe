@@ -28,7 +28,7 @@ Samples go to `logs/<session>.jsonl` on the Mac through the dev server (see `vit
 | IMU on / off | — | IMU on / off |
 | Exit | double tap | — |
 
-During the "Off: lay glasses flat" step, use the ring to move between steps.
+During the "Off: on table" step, use the ring to move between steps.
 
 ## Protocol
 
