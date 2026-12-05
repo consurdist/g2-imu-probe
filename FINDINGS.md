@@ -20,7 +20,8 @@ Run 1 (1 Hz after the sweep):
 |---|---|
 | What is it? | **An accelerometer only.** No gyroscope or computed orientation appears in the stream. Both runs agree. |
 | Head motion at 10 Hz | **Nods** show as pitch dips of 20–35°. **Shakes** show as a strong 2 Hz swing on x and y of about ±0.5 g. Both are detectable. |
-| Wear detection | **Not reported.** `isWearing` stayed `true` through 50 s with the glasses off on the table. |
+| Wear detection | **Not usable.** `isWearing` never tracked the glasses. It was stuck `true` with the setting off and stuck `false` with it on, even while worn. There are no change events. |
+| Phone locked | **The stream stops after about 3 min.** Readings kept coming for 182 s, then stopped with no event. Readings during the gap were lost. It resumed when the phone screen woke. |
 | Units | **g.** \|v\| = 1.000 ± 0.01 in every held pose. |
 | Axes (worn) | **x = forward, y = left, z = up.** Right-handed. Reads +1 g on the up axis at rest. |
 | Pace code | **The interval between readings in ms.** P100 = 10 Hz (the maximum), P1000 = 1 Hz. |
@@ -129,6 +130,38 @@ Tilt from one reading, as used in `analyze.py`:
 - **What the glasses actually did:** in run 2 they settled at x +0.05, y +0.75, z +0.67, which is tilted about 48° onto the right side (+y = left side facing up). In run 1 they read x −0.94, which is the front facing down.
 - **Effect:** neither changes the axis results, which come from the head poses.
 
+## Runs 3–4: wear detection on, phone locked
+
+- **Run 3:** `logs/2026-12-05T17-29-53-372Z.jsonl`. Wear detection had just been turned on. Glasses off for 34 s, then about 20 s with the phone locked. Not long enough to conclude anything.
+- **Run 4:** `logs/2026-12-05T17-36-04-967Z.jsonl`. Even Realities App restarted first. Glasses off for about 95 s, then the phone locked for about 3.3 min.
+
+Run 4:
+
+![timeline run 4](analysis/2026-12-05T17-36-04-967Z-timeline.png)
+
+### Phone locked: the IMU stream stops after about 3 minutes
+| Time (run 4) | What happened |
+|---|---|
+| 148.6 s | Ring long press: the marker for "locking now" |
+| 151.7 s | A 0.4 s hitch in the readings: the moment the phone locked. Run 3 showed the same hitch when locking. |
+| 151.7–333.9 s | Readings kept arriving at the full 10 Hz while locked, for **182 s** |
+| 333.9–350.6 s | **No readings for 16.7 s.** |
+| 350.6 s | Readings came back at full rate. That was when the phone was picked up and the screen woke; the phone has no passcode. |
+| 388.9 s | Ring long press: the marker for "unlocked" |
+
+- **Readings are lost, not delayed:** none arrive late after resuming, so anything measured during the gap is gone.
+- **No lifecycle signal:** no foreground or background event arrived at lock, at the stop, or at the resume. An app can only notice the gap from the readings' arrival times.
+- **About 3 minutes** fits iOS's usual limit on background running time. Apps that need continuous motion data while the phone is locked can't rely on this.
+- **Still unclear:** whether iOS paused the whole app, or only the IMU events stopped while the app code kept running. The glasses display tells them apart: if it showed `0.0/s`, the app code was still running; if the numbers just froze, the whole app was paused.
+
+### Wear status doesn't follow the glasses
+- **Setting off (runs 1–2):** `isWearing` was always `true`, including while off on the table.
+- **Setting on, run 4:** `isWearing` was always `false`, from the first status at 0.4 s while the glasses were on, through about 95 s off, and after putting them back on.
+- **Run 3:** reported `true` throughout. The Even Realities App hadn't been restarted since the setting change.
+- **Status updates are not change events:** `deviceStatus` came about every 117 s (83 s, 200 s, 317 s) and on a battery change. None came when the glasses went on or off.
+- **For apps:** don't use `isWearing`. To guess whether the glasses are worn, use the IMU: a head-like angle with small movements means worn; a fixed, non-head angle (for example x/y/z = +0.03/+0.81/+0.59 on the table) with sd ≈ 0.003 g means off.
+
 ## Open questions
-- **Wear sensor:** is wear detection turned off in the glasses' settings, or does the Even Hub bridge never forward take-off? Check the Even Realities App settings, then repeat the off/on test.
+- **Phone lock:** while readings were missing, did the glasses show `0.0/s` (app code still running) or freeze (whole app paused)?
+- **Wear display:** with wear detection on, does the glasses display itself turn off when the glasses come off? That would show the glasses can detect wearing but the bridge doesn't pass it on.
 - **Gesture detectors:** test nod and shake detection on more people and at different speeds.
