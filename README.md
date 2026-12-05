@@ -43,7 +43,14 @@ How to read the result:
 
 ## Results
 
-See [FINDINGS.md](FINDINGS.md): accelerometer only, in g, axes x forward / y left / z up, pace = interval in ms (P100 = 10 Hz). Analyse a run with `python3 -I analysis/analyze.py logs/<session>.jsonl`.
+See [FINDINGS.md](FINDINGS.md) for the final report. In short:
+- **Sensor:** a 10 Hz accelerometer in g; axes x forward, y left, z up.
+- **Pace code:** the interval between readings in ms.
+- **Motion:** nods and shakes are detectable; heading isn't.
+- **Wear status:** `isWearing` is unusable.
+- **Phone lock:** the IMU stream stops about 3 min after the phone locks.
+
+Analyse a run with `python3 -I analysis/analyze.py logs/<session>.jsonl analysis [--from SECONDS]`.
 
 ## Simulator
 
