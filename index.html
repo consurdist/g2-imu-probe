@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <title>IMU Probe</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        /* ER brand dark-theme surface (#232323) + Neutral-200 text (#E5E5E5). */
+        background: #232323;
+        color: #E5E5E5;
+        font: 14px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        /* Kill WebView zoom + iOS auto-sizing + rubber-band scroll. */
+        touch-action: manipulation;
+        -webkit-text-size-adjust: 100%;
+        overscroll-behavior: none;
+      }
+      #app { padding: 16px; box-sizing: border-box; }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      h2 { font-size: 15px; margin: 18px 0 6px; color: #9a9a9a; }
+      .mono { font-family: ui-monospace, Menlo, monospace; white-space: pre; }
+      .small { font-size: 11px; white-space: pre-wrap; word-break: break-all; }
+      #live { font-size: 13px; background: #111; padding: 8px; border-radius: 6px; }
+      .row { display: flex; gap: 8px; margin-top: 8px; }
+      .row button { flex: 1; padding: 12px 4px; font-size: 15px; border: 0; border-radius: 6px; background: #3a3a3a; color: #e5e5e5; }
+      .row button:active { background: #555; }
+      .step { margin-top: 10px; font-size: 16px; color: #8fe28f; }
+      .scroll { overflow-x: auto; }
+      table { border-collapse: collapse; font-size: 11px; }
+      th, td { padding: 2px 6px; text-align: right; border-bottom: 1px solid #333; }
+    </style>
+  </head>
+  <body>
+    <div id="app">Starting…</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
